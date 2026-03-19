@@ -1,0 +1,160 @@
+<!-- Estás tú que hago yo esto a mano jaj gracias chati-->
+<!-- Todo en un archivo sí, matenme. Fuck frontend -->
+
+<!DOCTYPE html>
+<html lang="es" class="transition-colors duration-300">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shorty! | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 min-h-screen font-sans transition-colors duration-500">
+
+    <script>
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+
+    <nav class="bg-white dark:bg-slate-900 shadow-sm py-4 mb-8 transition-colors duration-500">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bolt-lightning text-blue-600 text-2xl"></i>
+                <span class="text-xl font-bold text-slate-800 dark:text-white tracking-tight">Shorty<span class="text-blue-600">!</span></span>
+            </div>
+            <button id="theme-toggle" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg p-2.5 transition-all">
+                <i id="theme-toggle-dark-icon" class="fa-solid fa-moon text-lg hidden"></i>
+                <i id="theme-toggle-light-icon" class="fa-solid fa-sun text-lg text-yellow-400 hidden"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 max-w-5xl">
+        
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 mb-10 border border-slate-100 dark:border-slate-800">
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-white mb-6 text-center md:text-left">Crear nuevo enlace</h1>
+            
+            {% if error %}
+            <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-lg">
+                <i class="fa-solid fa-circle-exclamation mr-2"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-7">
+                    <label class="block text-xs font-bold uppercase text-slate-400 dark:text-slate-500 mb-2 ml-1">URL Destino</label>
+                    <input type="url" name="url" required placeholder="https://ejemplo.com/pagina-muy-larga"
+                           class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold uppercase text-slate-400 dark:text-slate-500 mb-2 ml-1">Alias (Opcional)</label>
+                    <input type="text" name="custom_id" placeholder="mi-link"
+                           class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+                <div class="md:col-span-2 flex items-end">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-200 dark:shadow-none transition-all">
+                        Generar
+                    </button>
+                </div>
+            </form>
+
+            {% if short_url %}
+            <div class="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
+                <p class="text-blue-700 dark:text-blue-300 font-bold mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles"></i> ¡Enlace listo!
+                </p>
+                <div class="flex items-center gap-3">
+                    <input id="shortUrl" readonly value="{{ short_url }}" 
+                           class="flex-1 bg-white dark:bg-slate-800 border-none p-3 rounded-lg font-mono text-blue-600 dark:text-blue-400 text-sm">
+                    <button onclick="copyToClipboard()" class="bg-white dark:bg-slate-800 p-3 rounded-lg text-slate-500 hover:text-blue-600 border border-slate-200 dark:border-slate-700 transition-all">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-8 py-6 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Historial</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 text-xs uppercase tracking-widest">
+                        <tr>
+                            <th class="px-8 py-4 font-semibold">Enlace Corto</th>
+                            <th class="px-8 py-4 font-semibold">URL Original</th>
+                            <th class="px-8 py-4 font-semibold text-center">Clicks</th>
+                            <th class="px-8 py-4 font-semibold text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        {% for url in urls %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all">
+                            <td class="px-8 py-5">
+                                <span class="text-blue-600 dark:text-blue-400 font-medium">/{{ url['short_id'] }}</span>
+                            </td>
+                            <td class="px-8 py-5">
+                                <p class="text-slate-600 dark:text-slate-400 text-sm truncate max-w-xs">{{ url['original_url'] }}</p>
+                            </td>
+                            <td class="px-8 py-5 text-center">
+                                <span class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
+                                    {{ url['clicks'] }}
+                                </span>
+                            </td>
+                            <td class="px-8 py-5 text-right">
+                                <form action="{{ url_for('delete', id=url['id']) }}" method="POST" onsubmit="return confirm('¿Eliminar este enlace?')">
+                                    <button type="submit" class="text-slate-300 hover:text-red-500 transition-colors">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function copyToClipboard() {
+            const copyText = document.getElementById("shortUrl");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            alert("¡Copiado!");
+        }
+
+        var themeToggleBtn = document.getElementById('theme-toggle');
+        var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        if (document.documentElement.classList.contains('dark')) {
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>
